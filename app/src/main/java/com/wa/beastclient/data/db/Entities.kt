@@ -258,7 +258,9 @@ data class PresenceLogEntity(
     @ColumnInfo(name = "state")
     val state: String, // ONLINE, OFFLINE
     @ColumnInfo(name = "timestamp")
-    val timestamp: Long
+    val timestamp: Long,
+    @ColumnInfo(name = "last_seen_at", defaultValue = "0")
+    val lastSeenAt: Long = 0L
 )
 
 @Entity(
