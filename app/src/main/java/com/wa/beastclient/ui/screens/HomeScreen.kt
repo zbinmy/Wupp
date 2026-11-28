@@ -1927,13 +1927,13 @@ fun HomeScreen(
                                     )
                                 }
                                 Text(
-                                    "Event received · ${formatMessageClock(entry.timestamp, includeSeconds = showSeconds, use24Hour = use24Hour)}",
+                                    "Event received · ${formatMessageClock(entry.timestamp, includeSeconds = showSeconds, use24Hour = LocalWuppUse24Hour.current)}",
                                     color = colors.textSecondary,
                                     fontSize = 12.sp
                                 )
                                 if (entry.lastSeenAt > 0L) {
                                     Text(
-                                        "Last-seen time supplied · ${formatMessageClock(entry.lastSeenAt, includeSeconds = showSeconds, use24Hour = use24Hour)}",
+                                        "Last-seen time supplied · ${formatMessageClock(entry.lastSeenAt, includeSeconds = showSeconds, use24Hour = LocalWuppUse24Hour.current)}",
                                         color = colors.textSecondary,
                                         fontSize = 12.sp
                                     )
@@ -2774,7 +2774,7 @@ private fun CallsTab(
                     val formattedTime = formatMessageClock(
                         log.timestamp,
                         includeSeconds = showSeconds,
-                        use24Hour = use24Hour
+                        use24Hour = LocalWuppUse24Hour.current
                     )
 
                     Row(
