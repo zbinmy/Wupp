@@ -244,7 +244,6 @@ import com.wa.beastclient.core.update.UpdateUiState
 import com.wa.beastclient.data.db.ChatEntity
 import com.wa.beastclient.data.db.ContactEntity
 import com.wa.beastclient.data.db.MessageEntity
-import com.wa.beastclient.data.db.PresenceLogEntity
 import com.wa.beastclient.data.db.StatusEntity
 import com.wa.beastclient.domain.contacts.DeviceContactFallbackResolver
 import com.wa.beastclient.domain.security.AppLockManager
