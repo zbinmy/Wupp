@@ -485,6 +485,7 @@ fun HomeScreen(
     var scheduleDialogChatJid by remember { mutableStateOf("") }
     var scheduleDialogChatTitle by remember { mutableStateOf("") }
     var showMessageHistorySheet by remember { mutableStateOf(false) }
+    var showPresenceHistoryDialog by remember { mutableStateOf(false) }
     var messageHistoryChatFilter by remember { mutableStateOf<String?>(null) }
     var showStickerStudioDialog by remember { mutableStateOf(false) }
     var quickControlsChatTarget by remember { mutableStateOf<ChatEntity?>(null) }
@@ -1015,6 +1016,14 @@ fun HomeScreen(
                                         onClick = {
                                             overflowExpanded = false
                                             onSelectTab(3)
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Presence history") },
+                                        leadingIcon = { Icon(Icons.Rounded.History, null) },
+                                        onClick = {
+                                            overflowExpanded = false
+                                            showPresenceHistoryDialog = true
                                         }
                                     )
                                     DropdownMenuItem(
@@ -1870,6 +1879,78 @@ fun HomeScreen(
         )
     }
 
+    if (showPresenceHistoryDialog) {
+        AlertDialog(
+            onDismissRequest = { showPresenceHistoryDialog = false },
+            containerColor = colors.elevatedBar,
+            title = {
+                Text("Presence history", color = colors.textPrimary, fontWeight = FontWeight.Bold)
+            },
+            text = {
+                if (presenceLogs.isEmpty()) {
+                    Text(
+                        "No presence events have been recorded yet. History starts when Wupp receives presence updates.",
+                        color = colors.textSecondary,
+                        fontSize = 14.sp
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(420.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(presenceLogs, key = { "presence_${it.id}" }) { entry ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 3.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        entry.contactName.ifBlank { entry.jid.substringBefore("@") },
+                                        color = colors.textPrimary,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        entry.state.lowercase().replaceFirstChar { it.uppercase() },
+                                        color = if (entry.state == "ONLINE") colors.brightGreen else colors.textSecondary,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                                Text(
+                                    "Event received · ${formatMessageClock(entry.timestamp, includeSeconds = showSeconds, use24Hour = LocalWuppUse24Hour.current)}",
+                                    color = colors.textSecondary,
+                                    fontSize = 12.sp
+                                )
+                                if (entry.lastSeenAt > 0L) {
+                                    Text(
+                                        "Last-seen time supplied · ${formatMessageClock(entry.lastSeenAt, includeSeconds = showSeconds, use24Hour = LocalWuppUse24Hour.current)}",
+                                        color = colors.textSecondary,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                            HorizontalDivider(color = colors.divider.copy(alpha = 0.5f))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showPresenceHistoryDialog = false }) {
+                    Text("Close", color = colors.accentGreen)
+                }
+            }
+        )
+    }
+
     if (showMessageHistorySheet) {
         LaunchedEffect(deletedHistory, editedHistory) {
             val histJids = (deletedHistory + editedHistory)
@@ -2692,7 +2773,7 @@ private fun CallsTab(
                     val formattedTime = formatMessageClock(
                         log.timestamp,
                         includeSeconds = showSeconds,
-                        use24Hour = use24Hour
+                        use24Hour = LocalWuppUse24Hour.current
                     )
 
                     Row(

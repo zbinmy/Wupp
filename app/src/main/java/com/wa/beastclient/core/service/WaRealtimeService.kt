@@ -2363,7 +2363,8 @@ class WaRealtimeService : Service() {
                 jid = jid,
                 contactName = name,
                 state = if (isOnline) "ONLINE" else "OFFLINE",
-                timestamp = ts
+                timestamp = ts,
+                lastSeenAt = lastSeen
             )
         )
     }
