@@ -23,7 +23,7 @@ import java.io.File
         ContactEntity::class,
         MessageReactionEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 abstract class WaUiDatabase : RoomDatabase() {
@@ -126,6 +126,12 @@ abstract class WaUiDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE presence_logs ADD COLUMN last_seen_at INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun getInstance(context: Context): WaUiDatabase {
             AccountManager.init(context)
             return INSTANCE ?: synchronized(this) {
@@ -142,7 +148,8 @@ abstract class WaUiDatabase : RoomDatabase() {
                         MIGRATION_5_6,
                         MIGRATION_6_7,
                         MIGRATION_7_8,
-                        MIGRATION_8_9
+                        MIGRATION_8_9,
+                        MIGRATION_9_10
                     )
                     .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                     .addCallback(object : Callback() {
