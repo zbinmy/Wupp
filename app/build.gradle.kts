@@ -59,7 +59,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.wupp.app"
+        applicationId = "com.zwa.app"
         minSdk = 26
         targetSdk = 34
         versionCode = wuppVersionCode * 10
@@ -144,7 +144,7 @@ androidComponents {
             val abiLabel = abiFilter ?: "universal"
             (output as? com.android.build.api.variant.impl.VariantOutputImpl)
                 ?.outputFileName
-                ?.set("Wupp-${wuppVersionName}-${abiLabel}${suffix}.apk")
+                ?.set("ZWA-${wuppVersionName}-${abiLabel}${suffix}.apk")
         }
     }
 }
