@@ -169,7 +169,7 @@ class MainActivity : FragmentActivity() {
                             title = { Text("Unsupported Architecture", color = colors.textPrimary) },
                             text = {
                                 Text(
-                                    "This device runs a 32-bit CPU (armeabi-v7a). Wupp requires a 64-bit device (arm64-v8a) to load its native engine.",
+                                    "This device runs a 32-bit CPU (armeabi-v7a). Zain requires a 64-bit device (arm64-v8a) to load its native engine.",
                                     color = colors.textSecondary
                                 )
                             },
@@ -308,8 +308,8 @@ class MainActivity : FragmentActivity() {
                             verticalArrangement = Arrangement.Center
                         ) {
                             Image(
-                                painter = painterResource(R.drawable.wupp_logo),
-                                contentDescription = "Wupp",
+                                painter = painterResource(R.drawable.ic_zain_mark),
+                                contentDescription = "Zain",
                                 modifier = Modifier
                                     .size(76.dp)
                                     .clip(RoundedCornerShape(22.dp))
