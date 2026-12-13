@@ -7,28 +7,8 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-val detectedGithubRepo: String = runCatching {
-    val output = providers.exec {
-        workingDir = rootProject.projectDir
-        commandLine("git", "remote", "get-url", "origin")
-        isIgnoreExitValue = true
-    }.standardOutput.asText.get().trim()
-
-    if (output.contains("github.com", ignoreCase = true)) {
-        output
-            .replace(Regex("^https?://github\\.com/"), "")
-            .replace(Regex("^git@github\\.com:"), "")
-            .removeSuffix(".git")
-            .trim('/')
-    } else ""
-}.getOrDefault("")
-
-val wuppGithubRepo: String = (
-    (project.findProperty("WUPP_GITHUB_REPO") as? String)?.takeIf { detectedGithubRepo.isBlank() && it.contains("/") }
-        ?: detectedGithubRepo.ifBlank {
-            (project.findProperty("WUPP_GITHUB_REPO") as? String).orEmpty().ifBlank { "hanzalaramz/Wupp" }
-        }
-    ).replace("\"", "")
+// ZWA is a personal-use build. No upstream or developer repository is configured.
+val zwaUpdateRepository: String = ""
 
 val wuppVersionCode: Int = (
     System.getenv("WUPP_VERSION_CODE")
@@ -65,7 +45,7 @@ android {
         versionCode = wuppVersionCode * 10
         versionName = wuppVersionName
 
-        buildConfigField("String", "GITHUB_REPO", "\"$wuppGithubRepo\"")
+        buildConfigField("String", "GITHUB_REPO", "\"$zwaUpdateRepository\"")
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
