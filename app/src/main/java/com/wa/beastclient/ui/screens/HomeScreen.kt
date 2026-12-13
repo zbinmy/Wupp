@@ -1596,7 +1596,7 @@ fun HomeScreen(
                                         }
                                         Card(modifier = Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = colors.elevatedBar)) {
                                             Column(Modifier.padding(14.dp)) {
-                                                Text(unknownNow.toString().coerceAtLeast(0).toString(), color = colors.textSecondary, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                                                Text(unknownNow.coerceAtLeast(0).toString(), color = colors.textSecondary, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                                                 Text("Unknown", color = colors.textSecondary, fontSize = 11.sp)
                                             }
                                         }
