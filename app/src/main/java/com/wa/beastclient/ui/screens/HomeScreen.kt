@@ -1375,7 +1375,8 @@ fun HomeScreen(
                 channelsLabel = stringResource(R.string.nav_channels),
                 communitiesLabel = stringResource(R.string.nav_communities),
                 callsLabel = stringResource(R.string.nav_calls),
-                youLabel = "You"
+                youLabel = "Settings",
+                dashboardLabel = "Dashboard"
             )
         }
     ) { innerPadding ->
