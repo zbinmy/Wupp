@@ -150,41 +150,28 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required release signing secret: $name"
+              exit 1
+            fi
+          done
           mkdir -p dist
           APKSIGNER="${ANDROID_SDK_ROOT}/build-tools/36.0.0/apksigner"
           ZIPALIGN="${ANDROID_SDK_ROOT}/build-tools/36.0.0/zipalign"
-
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-            KS_FILE="release.jks"
-            KS_PASS="env:KEYSTORE_PASSWORD"
-            K_ALIAS="$KEY_ALIAS"
-            K_PASS="env:KEY_PASSWORD"
-          else
-            keytool -genkeypair -v -keystore debug-fallback.jks -alias wupp \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass android -keypass android \
-              -dname "CN=Wupp,O=Wupp,C=US"
-            KS_FILE="debug-fallback.jks"
-            KS_PASS="pass:android"
-            K_ALIAS="wupp"
-            K_PASS="pass:android"
-          fi
-
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > release.jks
+          keytool -list -keystore release.jks -storepass "$KEYSTORE_PASSWORD" >/dev/null
           for APK_PATH in app/build/outputs/apk/release/*.apk; do
             [ -f "$APK_PATH" ] || continue
-            BASE_NAME=$(basename "$APK_PATH" | sed 's/-unsigned\.apk$/.apk/')
-            "$ZIPALIGN" -p -f 4 "$APK_PATH" "dist/aligned_${BASE_NAME}"
-            "$APKSIGNER" sign \
-              --ks "$KS_FILE" \
-              --ks-pass "$KS_PASS" \
-              --ks-key-alias "$K_ALIAS" \
-              --key-pass "$K_PASS" \
-              --out "dist/${BASE_NAME}" "dist/aligned_${BASE_NAME}"
-            rm -f "dist/aligned_${BASE_NAME}"
+            BASE_NAME=$(basename "$APK_PATH" | sed 's/-unsigned\\.apk$/.apk/')
+            "$ZIPALIGN" -p -f 4 "$APK_PATH" "dist/aligned_$BASE_NAME"
+            "$APKSIGNER" sign --ks release.jks --ks-pass "pass:$KEYSTORE_PASSWORD" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASSWORD" --out "dist/$BASE_NAME" "dist/aligned_$BASE_NAME"
+            "$APKSIGNER" verify --verbose "dist/$BASE_NAME"
+            rm -f "dist/aligned_$BASE_NAME"
           done
-
-          rm -f release.jks debug-fallback.jks
+          rm -f release.jks
+          test -n "$(find dist -maxdepth 1 -name '*.apk' -print -quit)"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: Create GitHub Release (with CHANGELOG notes)
