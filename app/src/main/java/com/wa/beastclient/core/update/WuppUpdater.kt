@@ -313,7 +313,7 @@ object WuppUpdater {
     private fun findExistingDownloadedApk(context: Context, release: AppReleaseInfo): File? {
         val dir = updatesDir(context)
         val safeTag = release.tagName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-        val internalFile = File(dir, "Wupp-$safeTag.apk")
+        val internalFile = File(dir, "Zain-$safeTag.apk")
         if (internalFile.exists() && internalFile.length() > 1_000_000L &&
             (release.apkSizeBytes <= 0L || internalFile.length() == release.apkSizeBytes)
         ) {
@@ -349,8 +349,8 @@ object WuppUpdater {
             runCatching {
                 val dir = updatesDir(appCtx)
                 val safeTag = release.tagName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-                val outFile = File(dir, "Wupp-$safeTag.apk")
-                val tmpFile = File(dir, "Wupp-$safeTag.apk.part")
+                val outFile = File(dir, "Zain-$safeTag.apk")
+                val tmpFile = File(dir, "Zain-$safeTag.apk.part")
 
                 // Remove old cached APKs / leftover partial files so internal storage stays clean
                 dir.listFiles()?.forEach { child ->
@@ -448,7 +448,7 @@ object WuppUpdater {
 
     /**
      * Downloads the release APK (if not already cached) and saves a copy into the device's
-     * public Downloads/Wupp folder so users can install it via their file manager or app store.
+     * public Downloads/Zain folder so users can install it via their file manager or app store.
      */
     suspend fun downloadToDevice(
         context: Context,
@@ -474,7 +474,7 @@ object WuppUpdater {
         }
 
         val rawName = release.apkFileName?.takeIf { it.isNotBlank() }
-            ?: "Wupp-${release.tagName.replace(Regex("[^a-zA-Z0-9._-]"), "_")}.apk"
+            ?: "Zain-${release.tagName.replace(Regex("[^a-zA-Z0-9._-]"), "_")}.apk"
         val displayName = if (rawName.endsWith(".apk", ignoreCase = true)) rawName else "$rawName.apk"
         return copyApkToPublicDownloads(appCtx, apkFile, displayName)
     }
@@ -493,7 +493,7 @@ object WuppUpdater {
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, displayName)
                     put(MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive")
-                    put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Wupp")
+                    put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Zain")
                     put(MediaStore.Downloads.IS_PENDING, 1)
                 }
                 val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -510,14 +510,14 @@ object WuppUpdater {
                     runCatching { resolver.delete(uri, null, null) }
                     throw err
                 }
-                "Downloads/Wupp/$displayName"
+                "Downloads/Zain/$displayName"
             } else {
                 @Suppress("DEPRECATION")
                 val baseDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                val targetDir = File(baseDir, "Wupp").apply { if (!exists()) mkdirs() }
+                val targetDir = File(baseDir, "Zain").apply { if (!exists()) mkdirs() }
                 val targetFile = File(targetDir, displayName)
                 sourceApk.copyTo(targetFile, overwrite = true)
-                "Downloads/Wupp/$displayName"
+                "Downloads/Zain/$displayName"
             }
         }
     }
@@ -546,7 +546,7 @@ object WuppUpdater {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             appCtx.startActivity(permissionIntent)
-            throw IllegalStateException("Allow \"Install unknown apps\" for Wupp, then tap Install now again.")
+            throw IllegalStateException("Allow \"Install unknown apps\" for Zain, then tap Install now again.")
         }
 
         val installer = appCtx.packageManager.packageInstaller
@@ -556,7 +556,7 @@ object WuppUpdater {
         val sessionId = installer.createSession(params)
         val session = installer.openSession(sessionId)
         try {
-            session.openWrite("wupp_update.apk", 0L, apkFile.length()).use { out ->
+            session.openWrite("zain_update.apk", 0L, apkFile.length()).use { out ->
                 FileInputStream(apkFile).use { input ->
                     input.copyTo(out, bufferSize = 32 * 1024)
                 }
@@ -612,7 +612,7 @@ object WuppUpdater {
             connectTimeout = 10_000
             readTimeout = 12_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "Wupp-Android/${BuildConfig.VERSION_NAME}")
+            setRequestProperty("User-Agent", "Zain-Android/${BuildConfig.VERSION_NAME}")
         }
         try {
             val code = conn.responseCode
@@ -648,7 +648,7 @@ object WuppUpdater {
             connectTimeout = 10_000
             readTimeout = 12_000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "Wupp-Android/${BuildConfig.VERSION_NAME}")
+            setRequestProperty("User-Agent", "Zain-Android/${BuildConfig.VERSION_NAME}")
         }
         try {
             val code = conn.responseCode
@@ -746,7 +746,7 @@ object WuppUpdater {
                 connectTimeout = 20_000
                 readTimeout = 45_000
                 setRequestProperty("Accept", "application/octet-stream, */*")
-                setRequestProperty("User-Agent", "Wupp-Android/${BuildConfig.VERSION_NAME}")
+                setRequestProperty("User-Agent", "Zain-Android/${BuildConfig.VERSION_NAME}")
             }
             val code = conn.responseCode
             if (code in 300..399) {
@@ -774,10 +774,10 @@ object WuppUpdater {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 UPDATE_CHANNEL_ID,
-                "Wupp Updates",
+                "Zain Updates",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Notifies when a new Wupp release is published on GitHub"
+                description = "Notifies when a new Zain release is published on GitHub"
             }
             nm.createNotificationChannel(channel)
         }
@@ -793,7 +793,7 @@ object WuppUpdater {
         )
         val notification = NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_wupp)
-            .setContentTitle("Wupp ${release.tagName}${if (release.isPreRelease) " (Pre-release)" else ""} available")
+            .setContentTitle("Zain ${release.tagName}${if (release.isPreRelease) " (Pre-release)" else ""} available")
             .setContentText("Tap to review changelog and download the update.")
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
