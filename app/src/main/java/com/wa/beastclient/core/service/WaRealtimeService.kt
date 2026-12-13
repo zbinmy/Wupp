@@ -2358,15 +2358,20 @@ class WaRealtimeService : Service() {
                 ""
             }
         }
-        dao.insertPresenceLog(
-            PresenceLogEntity(
-                jid = jid,
-                contactName = name,
-                state = if (isOnline) "ONLINE" else "OFFLINE",
-                timestamp = ts,
-                lastSeenAt = lastSeen
+        // Persist presence history only for contacts explicitly enabled by the user.
+        // Live chat presence remains available for the normal chat UI, but unselected
+        // contacts are never added to the monitoring history.
+        if (PresenceMonitoringStore.isEnabled(applicationContext, jid)) {
+            dao.insertPresenceLog(
+                PresenceLogEntity(
+                    jid = jid,
+                    contactName = name,
+                    state = if (isOnline) "ONLINE" else "OFFLINE",
+                    timestamp = ts,
+                    lastSeenAt = lastSeen
+                )
             )
-        )
+        }
     }
 
     private suspend fun handleChatPresence(json: JSONObject) {
