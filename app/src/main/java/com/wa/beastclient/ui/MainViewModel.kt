@@ -786,8 +786,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     }
                     .onFailure {
                         showToast(
-                            if (enabled) "Silencing unknown callers in Wupp (WhatsApp account sync pending)"
-                            else "Turned off in Wupp (WhatsApp account sync failed)"
+                            if (enabled) "Silencing unknown callers in Zain (WhatsApp account sync pending)"
+                            else "Turned off in Zain (WhatsApp account sync failed)"
                         )
                     }
             }
@@ -1388,8 +1388,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         lastOfflineToggleMs = now
         WaRealtimeService.setOfflineMode(appContext, enabled)
         showToast(
-            if (enabled) "Wupp is now Offline — sync paused"
-            else "Connecting Wupp back Live…"
+            if (enabled) "Zain is now Offline — sync paused"
+            else "Connecting Zain back Live…"
         )
     }
 
@@ -2150,7 +2150,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val isGalleryMedia = resolvedMime.startsWith("image/") || resolvedMime.startsWith("video/")
             EagerMediaVault.exportToGallery(appContext, File(localPath), displayName, resolvedMime)
                 .onSuccess {
-                    val where = if (isGalleryMedia) "Gallery" else "Downloads/Wupp"
+                    val where = if (isGalleryMedia) "Gallery" else "Downloads/Zain"
                     showToast("Saved to $where ($displayName)")
                 }
                 .onFailure { showToast("Export failed: ${it.message}") }
@@ -2189,7 +2189,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val result = WuppUpdater.checkForUpdates(appContext, silent = silent)
             if (!silent) {
                 when (result) {
-                    is UpdateUiState.UpToDate -> showToast("You're on the latest Wupp (v${result.currentVersion})")
+                    is UpdateUiState.UpToDate -> showToast("You're on the latest Zain (v${result.currentVersion})")
                     is UpdateUiState.Error -> showToast(result.message)
                     else -> Unit
                 }
