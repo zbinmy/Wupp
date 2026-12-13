@@ -5357,11 +5357,7 @@ class WaRealtimeService : Service() {
                     )
                 )
 
-                // Presence History timeline
-                dao.insertPresenceLog(PresenceLogEntity(jid = elenaJid, contactName = "Elena Vance", state = "OFFLINE", timestamp = now - 1_800_000L))
-                dao.insertPresenceLog(PresenceLogEntity(jid = elenaJid, contactName = "Elena Vance", state = "ONLINE", timestamp = now - 600_000L))
-                dao.insertPresenceLog(PresenceLogEntity(jid = marcusJid, contactName = "Marcus Chen", state = "ONLINE", timestamp = now - 400_000L))
-                dao.insertPresenceLog(PresenceLogEntity(jid = marcusJid, contactName = "Marcus Chen", state = "OFFLINE", timestamp = now - 320_000L))
+                // Presence history is populated only by real opt-in presence events.
 
                 // Avatar & Bio Archiver snapshots
                 dao.insertProfileHistory(
