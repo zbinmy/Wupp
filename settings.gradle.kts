@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WABeastClient"
+rootProject.name = "ZWA"
 include(":app")
