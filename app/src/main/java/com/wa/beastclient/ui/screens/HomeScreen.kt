@@ -1234,11 +1234,12 @@ fun HomeScreen(
                     // Row 2: Section title — large editorial for iOS-inspired, sleek branded bar for Classic, slim for Compact
                     if (currentTab != 3) {
                         val titleText = when (currentTab) {
-                            0 -> if (homeAppearance.layoutPreset == HomeLayoutPreset.CLASSIC) "Wupp" else stringResource(R.string.nav_chats)
+                            0 -> if (homeAppearance.layoutPreset == HomeLayoutPreset.CLASSIC) "Zain" else stringResource(R.string.nav_chats)
                             4 -> stringResource(R.string.nav_groups)
                             1 -> stringResource(R.string.nav_updates)
                             6 -> stringResource(R.string.nav_channels)
                             2 -> stringResource(R.string.nav_communities)
+                            7 -> "Dashboard"
                             else -> stringResource(R.string.nav_calls)
                         }
                         Spacer(modifier = Modifier.height(if (homeAppearance.layoutPreset == HomeLayoutPreset.COMPACT) 2.dp else 6.dp))
