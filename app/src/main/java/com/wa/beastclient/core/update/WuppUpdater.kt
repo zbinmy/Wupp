@@ -254,6 +254,12 @@ object WuppUpdater {
         try {
             _state.value = UpdateUiState.Checking(silent = silent)
             val repoSlug = BuildConfig.GITHUB_REPO.trim().trim('/')
+            if (repoSlug.isBlank()) {
+                val current = BuildConfig.VERSION_NAME
+                val localState = UpdateUiState.UpToDate(current, System.currentTimeMillis())
+                _state.value = localState
+                return localState
+            }
             val includePre = _includePreReleases.value
 
             val result = withContext(Dispatchers.IO) {
