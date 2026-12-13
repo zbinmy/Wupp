@@ -2,6 +2,7 @@ name: Release APK
 
 on:
   push:
+    branches: ["zwa"]
     tags:
       - "v*"
   workflow_dispatch:
