@@ -240,6 +240,7 @@ import com.wa.beastclient.core.calling.extractDialablePhoneDigits
 import com.wa.beastclient.core.logging.AppLogManager
 import com.wa.beastclient.core.service.OwnProfileUi
 import com.wa.beastclient.core.service.WaRealtimeService
+import com.wa.bridge.whatsbridge.Whatsbridge
 import com.wa.beastclient.core.service.PresenceMonitoringStore
 import com.wa.beastclient.core.update.UpdateUiState
 import com.wa.beastclient.data.db.ChatEntity
@@ -1993,7 +1994,7 @@ fun HomeScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Select individual contacts only when you have their permission. ZWA records presence events only for contacts selected here. Hidden or unavailable presence is not treated as offline.",
+                        "Select individual contacts only when you have their permission. Zain records presence events only for contacts selected here. Hidden or unavailable presence is not treated as offline.",
                         color = colors.textSecondary,
                         fontSize = 12.sp
                     )
@@ -2018,6 +2019,12 @@ fun HomeScreen(
                                     onCheckedChange = { checked ->
                                         PresenceMonitoringStore.setEnabled(context, chat.jid, checked)
                                         monitoredJids = PresenceMonitoringStore.enabledJids(context)
+                                        if (checked) {
+                                            val subscription = runCatching { Whatsbridge.subscribeContactPresence(chat.jid) }
+                                            if (subscription.isFailure) {
+                                                Toast.makeText(context, "Could not subscribe to presence for this contact. Check the linked session.", Toast.LENGTH_LONG).show()
+                                            }
+                                        }
                                     }
                                 )
                             }
