@@ -354,6 +354,7 @@ internal fun resolveHomeTabOrder(
         if (separateChannelsTab) add(6)
         add(2)
         add(5)
+        add(7)
         add(3)
     }
     val filtered = full.filterNot { it in hiddenNavTabs }
@@ -1021,6 +1022,17 @@ fun HomeScreen(
                                         }
                                     )
                                     DropdownMenuItem(
+                                        text = { Text("Dashboard") },
+                                        leadingIcon = { Icon(Icons.Rounded.SignalCellularAlt, null) },
+                                        onClick = {
+                                            overflowExpanded = false
+                                            if (7 !in activeTabOrder) {
+                                                HomeAppearanceManager.update { cfg -> cfg.copy(hiddenNavTabs = cfg.hiddenNavTabs - 7) }
+                                            }
+                                            onSelectTab(7)
+                                        }
+                                    )
+                                    DropdownMenuItem(
                                         text = { Text("Presence history") },
                                         leadingIcon = { Icon(Icons.Rounded.History, null) },
                                         onClick = {
@@ -1552,6 +1564,72 @@ fun HomeScreen(
                                 onDismissSelection = { chatSelectionState = ChatSelectionState() },
                                 onOpenGroup = handleChatClick
                             )
+
+                            7 -> {
+                                val latestPresenceByContact = presenceLogs
+                                    .filter { monitoredJids.contains(it.jid) }
+                                    .groupBy { it.jid }
+                                    .mapNotNull { (_, events) -> events.maxByOrNull { it.timestamp } }
+                                val onlineNow = latestPresenceByContact.count { it.state == "ONLINE" }
+                                val offlineNow = latestPresenceByContact.count { it.state == "OFFLINE" }
+                                val unknownNow = monitoredJids.size - latestPresenceByContact.size
+                                Column(
+                                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Text("Zain Dashboard", color = colors.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                                    Text("Presence is based only on events WhatsApp makes available. Unobserved contacts remain unknown, not offline.", color = colors.textSecondary, fontSize = 12.sp)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        Card(modifier = Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = colors.elevatedBar)) {
+                                            Column(Modifier.padding(14.dp)) {
+                                                Text(onlineNow.toString(), color = colors.brightGreen, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                                                Text("Last observed online", color = colors.textSecondary, fontSize = 11.sp)
+                                            }
+                                        }
+                                        Card(modifier = Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = colors.elevatedBar)) {
+                                            Column(Modifier.padding(14.dp)) {
+                                                Text(offlineNow.toString(), color = colors.textPrimary, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                                                Text("Last observed offline", color = colors.textSecondary, fontSize = 11.sp)
+                                            }
+                                        }
+                                        Card(modifier = Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = colors.elevatedBar)) {
+                                            Column(Modifier.padding(14.dp)) {
+                                                Text(unknownNow.toString().coerceAtLeast(0).toString(), color = colors.textSecondary, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                                                Text("Unknown", color = colors.textSecondary, fontSize = 11.sp)
+                                            }
+                                        }
+                                    }
+                                    Card(colors = CardDefaults.cardColors(containerColor = colors.elevatedBar), modifier = Modifier.fillMaxWidth()) {
+                                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Text("Activity overview", color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                                            Text("${presenceLogs.size} recorded events · ${monitoredJids.size} contacts opted in", color = colors.textSecondary, fontSize = 12.sp)
+                                            Text("This is historical observation, not guaranteed real-time presence. WhatsApp may hide or restrict presence events.", color = colors.textSecondary, fontSize = 11.sp)
+                                            TextButton(onClick = { showPresenceHistoryDialog = true }) { Text("Manage monitored contacts and history") }
+                                        }
+                                    }
+                                    Text("LATEST OBSERVATIONS", color = colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    if (latestPresenceByContact.isEmpty()) {
+                                        Card(colors = CardDefaults.cardColors(containerColor = colors.elevatedBar), modifier = Modifier.fillMaxWidth()) {
+                                            Column(Modifier.padding(16.dp)) {
+                                                Text("No presence observations yet", color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                                                Text("Choose contacts to monitor using the action above. Events appear here only when the linked WhatsApp session exposes them.", color = colors.textSecondary, fontSize = 12.sp)
+                                            }
+                                        }
+                                    } else {
+                                        latestPresenceByContact.sortedByDescending { it.timestamp }.forEach { entry ->
+                                            Card(colors = CardDefaults.cardColors(containerColor = colors.elevatedBar), modifier = Modifier.fillMaxWidth()) {
+                                                Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                                    Column(Modifier.weight(1f)) {
+                                                        Text(entry.contactName.ifBlank { entry.jid.substringBefore("@") }, color = colors.textPrimary, maxLines = 1)
+                                                        Text(formatMessageClock(entry.timestamp, includeSeconds = showSeconds, use24Hour = LocalWuppUse24Hour.current), color = colors.textSecondary, fontSize = 11.sp)
+                                                    }
+                                                    Text(entry.state.lowercase().replaceFirstChar { it.uppercase() }, color = if (entry.state == "ONLINE") colors.brightGreen else colors.textSecondary, fontSize = 12.sp)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
 
                             5 -> CallsTab(
                                 ownJid = bridgeStatus.ownJid,
