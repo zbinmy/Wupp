@@ -240,6 +240,7 @@ import com.wa.beastclient.core.calling.extractDialablePhoneDigits
 import com.wa.beastclient.core.logging.AppLogManager
 import com.wa.beastclient.core.service.OwnProfileUi
 import com.wa.beastclient.core.service.WaRealtimeService
+import com.wa.beastclient.core.service.PresenceMonitoringStore
 import com.wa.beastclient.core.update.UpdateUiState
 import com.wa.beastclient.data.db.ChatEntity
 import com.wa.beastclient.data.db.ContactEntity
@@ -431,6 +432,7 @@ fun HomeScreen(
     val allEditsHistory by viewModel.allMessageEdits.collectAsState()
     val customStickers by viewModel.customStickers.collectAsState()
     val presenceLogs by viewModel.presenceLogs.collectAsState()
+    var monitoredJids by remember { mutableStateOf(PresenceMonitoringStore.enabledJids(context)) }
     val profileHistory by viewModel.profileHistory.collectAsState()
     val bulkResult by viewModel.bulkVerifyOutput.collectAsState()
     val updateState by viewModel.updateState.collectAsState()
@@ -1884,61 +1886,73 @@ fun HomeScreen(
             onDismissRequest = { showPresenceHistoryDialog = false },
             containerColor = colors.elevatedBar,
             title = {
-                Text("Presence history", color = colors.textPrimary, fontWeight = FontWeight.Bold)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Contact activity", color = colors.textPrimary, fontWeight = FontWeight.Bold)
+                    Text(
+                        "${monitoredJids.size} selected · monitoring is opt-in",
+                        color = colors.textSecondary,
+                        fontSize = 12.sp
+                    )
+                }
             },
             text = {
-                if (presenceLogs.isEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "No presence events have been recorded yet. History starts when Wupp receives presence updates.",
+                        "Select individual contacts only when you have their permission. ZWA records presence events only for contacts selected here. Hidden or unavailable presence is not treated as offline.",
                         color = colors.textSecondary,
-                        fontSize = 14.sp
+                        fontSize = 12.sp
                     )
-                } else {
+                    Text("MONITORED CONTACTS", color = colors.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(420.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.fillMaxWidth().height(220.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        items(presenceLogs, key = { "presence_${it.id}" }) { entry ->
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 3.dp)
+                        items(allChats.filter { !it.isGroup && !it.isCommunityParent && !it.jid.endsWith("@newsletter") }, key = { "monitor_${it.jid}" }) { chat ->
+                            val enabled = monitoredJids.contains(chat.jid)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(chat.name.ifBlank { chat.jid.substringBefore("@") }, color = colors.textPrimary, maxLines = 1)
+                                    Text(if (enabled) "Selected for local activity history" else "Not monitored", color = colors.textSecondary, fontSize = 11.sp)
+                                }
+                                Switch(
+                                    checked = enabled,
+                                    onCheckedChange = { checked ->
+                                        PresenceMonitoringStore.setEnabled(context, chat.jid, checked)
+                                        monitoredJids = PresenceMonitoringStore.enabledJids(context)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    Text("RECENT OBSERVED EVENTS", color = colors.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    if (presenceLogs.isEmpty()) {
+                        Text("No eligible presence events recorded yet.", color = colors.textSecondary, fontSize = 12.sp)
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().height(160.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(presenceLogs.filter { monitoredJids.contains(it.jid) }, key = { "presence_${it.id}" }) { entry ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        entry.contactName.ifBlank { entry.jid.substringBefore("@") },
-                                        color = colors.textPrimary,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        modifier = Modifier.weight(1f)
-                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(entry.contactName.ifBlank { entry.jid.substringBefore("@") }, color = colors.textPrimary, maxLines = 1)
+                                        Text(formatMessageClock(entry.timestamp, includeSeconds = showSeconds, use24Hour = LocalWuppUse24Hour.current), color = colors.textSecondary, fontSize = 11.sp)
+                                    }
                                     Text(
                                         entry.state.lowercase().replaceFirstChar { it.uppercase() },
                                         color = if (entry.state == "ONLINE") colors.brightGreen else colors.textSecondary,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-                                Text(
-                                    "Event received · ${formatMessageClock(entry.timestamp, includeSeconds = showSeconds, use24Hour = LocalWuppUse24Hour.current)}",
-                                    color = colors.textSecondary,
-                                    fontSize = 12.sp
-                                )
-                                if (entry.lastSeenAt > 0L) {
-                                    Text(
-                                        "Last-seen time supplied · ${formatMessageClock(entry.lastSeenAt, includeSeconds = showSeconds, use24Hour = LocalWuppUse24Hour.current)}",
-                                        color = colors.textSecondary,
                                         fontSize = 12.sp
                                     )
                                 }
                             }
-                            HorizontalDivider(color = colors.divider.copy(alpha = 0.5f))
                         }
                     }
                 }
