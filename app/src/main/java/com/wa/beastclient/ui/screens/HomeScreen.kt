@@ -432,11 +432,11 @@ fun HomeScreen(
     val allEditsHistory by viewModel.allMessageEdits.collectAsState()
     val customStickers by viewModel.customStickers.collectAsState()
     val presenceLogs by viewModel.presenceLogs.collectAsState()
-    var monitoredJids by remember { mutableStateOf(PresenceMonitoringStore.enabledJids(context)) }
     val profileHistory by viewModel.profileHistory.collectAsState()
     val bulkResult by viewModel.bulkVerifyOutput.collectAsState()
     val updateState by viewModel.updateState.collectAsState()
     val context = LocalContext.current
+    var monitoredJids by remember { mutableStateOf(PresenceMonitoringStore.enabledJids(context)) }
 
     val unreadChatsCount = remember(allChats, stealth.separateGroupsAndChats, hideLockedCurrently) {
         allChats.count {
