@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wupp</string>
-    <string name="channel_realtime_name">Wupp Realtime Sync</string>
+    <string name="app_name">ZWA</string>
+    <string name="channel_realtime_name">ZWA Realtime Sync</string>
     <string name="channel_realtime_desc">Maintains encrypted companion session and local media vault</string>
     <!-- Common -->
     <string name="common_cancel">Cancel</string>
@@ -102,13 +102,13 @@
     <string name="reaction_reset_defaults">Reset to defaults</string>
 
     <!-- App Lock (#18 & #20) -->
-    <string name="applock_prompt_title">Unlock Wupp</string>
+    <string name="applock_prompt_title">Unlock ZWA</string>
     <string name="applock_prompt_subtitle">Verify your device screen lock or biometrics</string>
     <string name="applock_no_device_lock">No device screen lock is configured in Android Settings.</string>
     <string name="applock_wrong_pin">Incorrect PIN. Try again.</string>
-    <string name="applock_overlay_title">Wupp is Locked</string>
+    <string name="applock_overlay_title">ZWA is Locked</string>
     <string name="applock_overlay_device_hint">Use fingerprint, face unlock, or your device PIN while background sync keeps running.</string>
-    <string name="applock_overlay_pin_hint">Enter your Wupp PIN. Background sync stays active while locked.</string>
+    <string name="applock_overlay_pin_hint">Enter your ZWA PIN. Background sync stays active while locked.</string>
     <string name="applock_unlock_button">Unlock with Device Lock</string>
     <string name="applock_config_title">App Lock &amp; Privacy</string>
     <string name="applock_config_subtitle">Local on-device protection. Realtime sync stays connected in the background.</string>
@@ -125,7 +125,7 @@
     <string name="applock_hide_recents_title">Hide content in Recents</string>
     <string name="applock_hide_recents_subtitle">Hides app preview in Recent Apps on Android 13+</string>
     <string name="settings_allow_screenshots_title">Allow Screenshots</string>
-    <string name="settings_allow_screenshots_subtitle">Allow capturing screenshots anywhere inside Wupp</string>
+    <string name="settings_allow_screenshots_subtitle">Allow capturing screenshots anywhere inside ZWA</string>
     <string name="applock_hide_locked_chats_title">Hide locked chats behind App Lock</string>
     <string name="applock_hide_locked_chats_subtitle">Hides locked chats and silences their notifications and calls until unlocked</string>
     <string name="applock_set_pin_title">Set Custom PIN</string>
@@ -160,7 +160,7 @@
     <string name="settings_applock_row_subtitle_secret">Secret Code active · Hidden chats, alerts &amp; calls silenced</string>
     <string name="settings_applock_row_subtitle_device">Device Lock active · Local protection</string>
     <string name="settings_applock_row_subtitle_pin">Custom PIN active · Local protection</string>
-    <string name="settings_lock_now_title">Lock Wupp Now</string>
+    <string name="settings_lock_now_title">Lock ZWA Now</string>
     <string name="settings_lock_now_subtitle">Immediately show lock screen</string>
 
     <string name="settings_section_appearance">APPEARANCE &amp; LOOKS</string>
@@ -201,11 +201,11 @@
     <string name="wallpaper_reset_fit">Reset fit</string>
 
     <!-- Onboarding & Device Linking (#17) -->
-    <string name="setup_welcome_title">Welcome to Wupp</string>
-    <string name="setup_welcome_subtitle">Before we start, allow Wupp to deliver messages reliably, play and save media, and stay connected in the background.</string>
+    <string name="setup_welcome_title">Welcome to ZWA</string>
+    <string name="setup_welcome_subtitle">Before we start, allow ZWA to deliver messages reliably, play and save media, and stay connected in the background.</string>
     <string name="link_title">Link to WhatsApp</string>
-    <string name="link_subtitle">Connect Wupp alongside your main WhatsApp app.</string>
-    <string name="link_companion_notice">Keep official WhatsApp installed — Wupp is a companion client, not a standalone replacement.</string>
+    <string name="link_subtitle">Connect ZWA alongside your main WhatsApp app.</string>
+    <string name="link_companion_notice">Keep official WhatsApp installed — ZWA is a companion client, not a standalone replacement.</string>
     <string name="link_mode_qr">QR code</string>
     <string name="link_mode_phone">Phone number</string>
 
