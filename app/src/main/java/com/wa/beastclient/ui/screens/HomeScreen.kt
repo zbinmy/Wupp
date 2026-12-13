@@ -1249,7 +1249,7 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             if (homeAppearance.layoutPreset == HomeLayoutPreset.CLASSIC) {
-                                WuppBrandMark(accent = homeAccent, size = 26.dp)
+                                Box(modifier = Modifier.size(26.dp).clip(CircleShape).background(homeAccent), contentAlignment = Alignment.Center) { Text("Z", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp) }
                             }
                             Text(
                                 text = titleText,
