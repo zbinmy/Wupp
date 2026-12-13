@@ -101,6 +101,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -114,6 +115,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wa.beastclient.data.db.ContactEntity
 import com.wa.beastclient.data.db.MessageEntity
 import com.wa.beastclient.data.db.WaUiDatabase
 import com.wa.beastclient.domain.stealth.StealthMatrixManager
@@ -135,6 +137,7 @@ import com.wa.beastclient.ui.theme.LocalWaColors
 import com.wa.beastclient.ui.theme.LocalWuppUse24Hour
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
 
@@ -307,6 +310,7 @@ fun ContactInfoScreen(
     val context = LocalContext.current
     val colors = LocalWaColors.current
     val dao = remember { WaUiDatabase.getInstance(context).waDao() }
+    val contactSaveScope = rememberCoroutineScope()
 
     val chat by viewModel.observeChat(chatJid).collectAsState(initial = null)
     val allChats by viewModel.allChats.collectAsState()
@@ -631,6 +635,39 @@ fun ContactInfoScreen(
                                 },
                                 modifier = Modifier.weight(1f)
                             )
+                        }
+                    }
+                    if (!isGroup && !isChannel) {
+                        TextButton(onClick = {
+                            contactSaveScope.launch {
+                                runCatching {
+                                    val currentChat = chat
+                                    val sourceAvatar = currentChat?.avatarPath?.takeIf { it.isNotBlank() }?.let(::File)
+                                    val savedAvatarPath = withContext(Dispatchers.IO) {
+                                        if (sourceAvatar != null && sourceAvatar.exists() && sourceAvatar.isFile) {
+                                            val dir = File(context.filesDir, "saved_contact_displays").apply { mkdirs() }
+                                            val suffix = sourceAvatar.extension.takeIf { it.isNotBlank() }?.let { ".$it" } ?: ".jpg"
+                                            val target = File(dir, chatJid.hashCode().toUInt().toString(16) + "_avatar" + suffix)
+                                            sourceAvatar.copyTo(target, overwrite = true)
+                                            target.absolutePath
+                                        } else currentChat?.avatarPath
+                                    }
+                                    dao.upsertContactRow(ContactEntity(
+                                        jid = chatJid,
+                                        name = chatTitle,
+                                        aboutText = effectiveAbout,
+                                        avatarPath = savedAvatarPath,
+                                        isSaved = true,
+                                        updatedAt = System.currentTimeMillis()
+                                    ))
+                                }.onSuccess {
+                                    Toast.makeText(context, "Display saved to Zain contact profile", Toast.LENGTH_SHORT).show()
+                                }.onFailure { error ->
+                                    Toast.makeText(context, "Could not save contact display: ${error.message ?: "unknown error"}", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }) {
+                            Text(if (contact?.isSaved == true) "Update saved contact display" else "Save display to Zain contact")
                         }
                     }
                 }
