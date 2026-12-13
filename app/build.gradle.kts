@@ -10,14 +10,14 @@ plugins {
 // ZWA is a personal-use build. No upstream or developer repository is configured.
 val zwaUpdateRepository: String = ""
 
-val wuppVersionCode: Int = (
-    System.getenv("WUPP_VERSION_CODE")
-        ?: (project.findProperty("WUPP_VERSION_CODE") as? String)
+val zainVersionCode: Int = (
+    System.getenv("ZAIN_VERSION_CODE")
+        ?: (project.findProperty("ZAIN_VERSION_CODE") as? String)
     )?.toIntOrNull() ?: 1
 
-val wuppVersionName: String = (
-    System.getenv("WUPP_VERSION_NAME")
-        ?: (project.findProperty("WUPP_VERSION_NAME") as? String)
+val zainVersionName: String = (
+    System.getenv("ZAIN_VERSION_NAME")
+        ?: (project.findProperty("ZAIN_VERSION_NAME") as? String)
     )?.trim()?.removePrefix("v")?.takeIf { it.isNotBlank() } ?: "1.0.0"
 
 val signingPropsFile = rootProject.file("signing.properties")
@@ -42,8 +42,8 @@ android {
         applicationId = "com.zwa.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = wuppVersionCode * 10
-        versionName = wuppVersionName
+        versionCode = zainVersionCode * 10
+        versionName = zainVersionName
 
         buildConfigField("String", "GITHUB_REPO", "\"$zwaUpdateRepository\"")
 
@@ -120,11 +120,11 @@ androidComponents {
                 it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI
             }?.identifier
             val abiOffset = abiFilter?.let { abiCodes[it] } ?: 0
-            output.versionCode.set((wuppVersionCode * 10) + abiOffset)
+            output.versionCode.set((zainVersionCode * 10) + abiOffset)
             val abiLabel = abiFilter ?: "universal"
             (output as? com.android.build.api.variant.impl.VariantOutputImpl)
                 ?.outputFileName
-                ?.set("ZWA-${wuppVersionName}-${abiLabel}${suffix}.apk")
+                ?.set("Zain-${zainVersionName}-${abiLabel}${suffix}.apk")
         }
     }
 }
