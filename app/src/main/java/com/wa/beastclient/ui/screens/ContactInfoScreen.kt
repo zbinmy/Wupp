@@ -345,6 +345,7 @@ fun ContactInfoScreen(
     var mediaWallSubTab by remember { mutableIntStateOf(0) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showProfilePhotoLightbox by remember { mutableStateOf(false) }
+    var showOsintDialog by remember { mutableStateOf(false) }
     var showClearChatDialog by remember { mutableStateOf(false) }
     var showWallpaperDialog by remember { mutableStateOf(false) }
     var showGhostPrivacySheet by remember { mutableStateOf(false) }
@@ -668,6 +669,12 @@ fun ContactInfoScreen(
                             }
                         }) {
                             Text(if (contact?.isSaved == true) "Update saved contact display" else "Save display to Zain contact")
+                        }
+                        Spacer(modifier = Modifier.height(2.dp))
+                        TextButton(onClick = { showOsintDialog = true }) {
+                            Icon(Icons.Rounded.Search, contentDescription = null)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Scan public OSINT")
                         }
                     }
                 }
@@ -1575,6 +1582,52 @@ fun ContactInfoScreen(
                 }
             }
         }
+    }
+
+    if (showOsintDialog) {
+        val number = chatJid.substringBefore("@").filter { it.isDigit() || it == '+' }
+        val displayName = chatTitle.trim()
+        val baseQuery = listOf(displayName, number).filter { it.isNotBlank() }.joinToString(" ")
+        AlertDialog(
+            onDismissRequest = { showOsintDialog = false },
+            title = { Text("Public profile search", color = colors.textPrimary, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Search public web pages for information this person or an organization has chosen to publish. A result is a possible match, not proof that an account belongs to this contact.",
+                        color = colors.textSecondary,
+                        fontSize = 13.sp
+                    )
+                    Text("Search identity: $displayName", color = colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                    Text("Number: ${number.ifBlank { "Not available" }}", color = colors.textSecondary, fontSize = 12.sp)
+                    Text(
+                        "This search cannot reveal private account registrations, private messages, device data or live GPS location.",
+                        color = colors.textSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+            },
+            confirmButton = {
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = {
+                        val query = "$baseQuery site:instagram.com OR site:facebook.com OR site:linkedin.com OR site:tiktok.com"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode(query)}"))
+                        context.startActivity(intent)
+                        showOsintDialog = false
+                    }) { Text("Search public social profiles") }
+                    TextButton(onClick = {
+                        val query = "$baseQuery public profile"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode(query)}"))
+                        context.startActivity(intent)
+                        showOsintDialog = false
+                    }) { Text("Search public web") }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showOsintDialog = false }) { Text("Cancel", color = colors.textPrimary) }
+            },
+            containerColor = colors.elevatedBar
+        )
     }
 
     // Lightbox for avatar photo
