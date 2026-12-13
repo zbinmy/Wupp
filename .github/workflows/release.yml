@@ -21,12 +21,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: wupp-release
+  group: zain-release
   cancel-in-progress: false
 
 jobs:
   release:
-    name: Build & Publish Wupp Release
+    name: Build & Publish Zain Release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -106,7 +106,7 @@ jobs:
         env:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.0.12077973
-          WUPP_RUST_ABIS: "arm64-v8a armeabi-v7a x86_64"
+          ZAIN_RUST_ABIS: "arm64-v8a armeabi-v7a x86_64"
         run: bash rustbridge/build-android.sh
 
       - uses: gradle/actions/setup-gradle@v4
@@ -116,9 +116,9 @@ jobs:
       - name: Build Release APKs
         run: |
           gradle assembleRelease \
-            -PWUPP_GITHUB_REPO=${{ github.repository }} \
-            -PWUPP_VERSION_NAME=${{ steps.meta.outputs.version_name }} \
-            -PWUPP_VERSION_CODE=${{ steps.meta.outputs.version_code }}
+            -PZAIN_GITHUB_REPO=${{ github.repository }} \
+            -PZAIN_VERSION_NAME=${{ steps.meta.outputs.version_name }} \
+            -PZAIN_VERSION_CODE=${{ steps.meta.outputs.version_code }}
 
       - name: Extract Changelog Notes for Release
         id: notes
@@ -211,7 +211,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "Wupp ${{ steps.meta.outputs.tag }}"
+          name: "Zain ${{ steps.meta.outputs.tag }}"
           body_path: release_notes.md
           prerelease: ${{ steps.meta.outputs.is_prerelease == 'true' }}
           files: |
@@ -223,7 +223,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: "Wupp ${{ steps.meta.outputs.tag }}"
+          name: "Zain ${{ steps.meta.outputs.tag }}"
           generate_release_notes: true
           prerelease: ${{ steps.meta.outputs.is_prerelease == 'true' }}
           files: |
