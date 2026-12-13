@@ -1607,6 +1607,21 @@ fun HomeScreen(
                                             Text("${presenceLogs.size} recorded events · ${monitoredJids.size} contacts opted in", color = colors.textSecondary, fontSize = 12.sp)
                                             Text("This is historical observation, not guaranteed real-time presence. WhatsApp may hide or restrict presence events.", color = colors.textSecondary, fontSize = 11.sp)
                                             TextButton(onClick = { showPresenceHistoryDialog = true }) { Text("Manage monitored contacts and history") }
+                                            TextButton(onClick = {
+                                                val csv = buildString {
+                                                    appendLine("contact,jid,state,timestamp")
+                                                    presenceLogs.filter { monitoredJids.contains(it.jid) }.sortedBy { it.timestamp }.forEach { event ->
+                                                        fun cell(value: String) = "\"" + value.replace("\"", "\"\"") + "\""
+                                                        appendLine(listOf(cell(event.contactName), cell(event.jid), cell(event.state), event.timestamp.toString()).joinToString(","))
+                                                    }
+                                                }
+                                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                                    type = "text/csv"
+                                                    putExtra(Intent.EXTRA_SUBJECT, "Zain presence history")
+                                                    putExtra(Intent.EXTRA_TEXT, csv)
+                                                }
+                                                context.startActivity(Intent.createChooser(shareIntent, "Export presence history"))
+                                            }) { Text("Export CSV") }
                                         }
                                     }
                                     Text("LATEST OBSERVATIONS", color = colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
