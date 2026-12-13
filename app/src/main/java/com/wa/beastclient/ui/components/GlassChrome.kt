@@ -691,7 +691,8 @@ fun WuppGlassNavBar(
         channelsLabel,
         communitiesLabel,
         callsLabel,
-        youLabel
+        youLabel,
+        dashboardLabel
     ) {
         val visible = buildList {
             if (0 !in hiddenNavTabs) add(GlassNavTab(0, chatsLabel, imageVector = Icons.Rounded.ChatBubble, badgeCount = unreadChatsCount))
@@ -704,6 +705,7 @@ fun WuppGlassNavBar(
             }
             if (2 !in hiddenNavTabs) add(GlassNavTab(2, communitiesLabel, imageVector = Icons.Rounded.Hub))
             if (5 !in hiddenNavTabs) add(GlassNavTab(5, callsLabel, imageVector = Icons.Rounded.Call))
+            if (7 !in hiddenNavTabs) add(GlassNavTab(7, dashboardLabel, imageVector = Icons.Rounded.DataUsage))
             if (3 !in hiddenNavTabs) add(GlassNavTab(3, youLabel, imageVector = Icons.Rounded.AccountCircle))
         }
         visible.ifEmpty {
